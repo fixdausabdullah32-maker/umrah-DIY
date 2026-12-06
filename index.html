@@ -3,7 +3,7 @@
 </style></head><body>
 <div id="login" class="card" style="max-width:380px;margin:10vh auto"><h2>Umrah DIY – Admin</h2><label>E-mel admin</label><input id="email" type="email"><label>Kata laluan</label><input id="pass" type="password"><button class="primary" onclick="login()">Log masuk</button><p id="err" class="muted"></p></div>
 <div id="app" class="hidden"><header><h1>🕌 UMRAH DIY</h1><div class="sub">Pengurusan Hotel & Penginapan • Makkah & Madinah</div></header><main>
-<div class="tabs noprint"><button class="active" onclick="page('dash',this)">Dashboard</button><button onclick="page('entry',this)">Tambah Hotel</button><button onclick="page('list',this)">Senarai Hotel</button><button onclick="page('settings',this)">Tetapan</button><button onclick="logout()">Log keluar</button></div>
+<div class="tabs noprint"><button class="active" onclick="page('dash',this)">Dashboard</button><button onclick="page('entry',this)">Tambah Hotel</button><button onclick="page('list',this)">Senarai Hotel</button><button onclick="page('flight',this)">Itinerary Penerbangan</button><button onclick="page('settings',this)">Tetapan</button><button onclick="logout()">Log keluar</button></div>
 <section id="dash"><div class="grid"><div class="card metric"><small>Jumlah penginapan</small><b id="count">0</b></div><div class="card metric"><small>Jumlah kos beli (RM setara)</small><b id="buy">RM0.00</b></div><div class="card metric"><small>Jumlah harga jual (RM setara)</small><b id="sell">RM0.00</b></div><div class="card metric"><small>Untung kasar (RM setara)</small><b id="profit">RM0.00</b></div></div>
 <div class="two"><div class="card"><h3>Perbandingan kos beli & harga jual</h3><div class="chartwrap"><canvas id="moneyChart"></canvas></div></div><div class="card"><h3>Penginapan mengikut lokasi</h3><div class="chartwrap"><canvas id="placeChart"></canvas></div></div></div><div class="card"><h3>Tempahan terkini</h3><div class="scroll"><table><thead><tr><th>Hotel</th><th>Lokasi</th><th>Tarikh</th><th>Malam</th><th>Kos beli</th><th>Harga jual</th></tr></thead><tbody id="recent"></tbody></table></div></div></section>
 <section id="entry" class="hidden"><div class="card"><h2 id="formTitle">Tambah hotel / penginapan</h2><input id="editId" type="hidden"><div class="formgrid">
@@ -16,16 +16,53 @@
 <div class="full"><label>Catatan / nama pelanggan / nombor tempahan</label><textarea id="notes" rows="2" placeholder="Maklumat tambahan (pilihan)"></textarea></div>
 </div><p class="muted" id="calcSummary">Jumlah malam dan nilai RM setara akan dikira secara automatik.</p><button class="primary" onclick="saveHotel()">Simpan rekod hotel</button> <button onclick="resetForm()">Kosongkan</button></div></section>
 <section id="list" class="hidden"><div class="card"><div class="actions"><h2 style="margin-right:auto">Senarai hotel & penginapan</h2><button onclick="exportCSV()">Muat turun CSV</button><button onclick="print()">Cetak / PDF</button></div><input id="search" placeholder="Cari nama hotel atau lokasi..." oninput="renderList()"><div class="scroll"><table><thead><tr><th>Hotel / Lokasi</th><th>Tarikh datang – pulang</th><th>Hijriah</th><th>Malam / bilik</th><th>Harga beli</th><th>Harga jual</th><th>Makanan</th><th class="noprint">Tindakan</th></tr></thead><tbody id="rows"></tbody></table></div></div></section>
+
+<section id="flight" class="hidden">
+<div class="card">
+  <h2>✈️ Itinerary Penerbangan Umrah DIY</h2>
+  <p class="muted">Simpan maklumat perjalanan pelanggan ketika tiba di Arab Saudi dan ketika pulang ke Malaysia.</p>
+  <input id="flightEditId" type="hidden">
+  <div class="formgrid">
+    <div class="full"><label>Nama pelanggan / kumpulan</label><input id="flightCustomer" placeholder="Nama seperti dalam pasport"></div>
+    <div class="full"><h3>🛬 Ketibaan ke Arab Saudi</h3></div>
+    <div><label>Tarikh tiba di Saudi</label><input id="saudiDate" type="date" onchange="updateFlightHijri()"><div class="muted" id="saudiHijri">Hijriah: —</div></div>
+    <div><label>Waktu tiba (waktu Saudi)</label><input id="saudiTime" type="time"></div>
+    <div><label>Syarikat penerbangan</label><input id="saudiAirline" placeholder="Contoh: Malaysia Airlines"></div>
+    <div><label>Nombor penerbangan</label><input id="saudiFlightNo" placeholder="Contoh: MH150"></div>
+    <div><label>Berlepas dari</label><input id="saudiFrom" placeholder="Contoh: Kuala Lumpur (KUL)"></div>
+    <div><label>Tiba di</label><input id="saudiTo" placeholder="Contoh: Madinah (MED)"></div>
+    <div><label>No. tiket penerbangan</label><input id="saudiTicket" placeholder="Nombor e-ticket"></div>
+    <div><label>Booking reference / PNR</label><input id="saudiPnr" placeholder="Kod tempahan (jika ada)"></div>
+    <div class="full"><h3>🛫 Kepulangan ke Malaysia</h3></div>
+    <div><label>Tarikh berlepas pulang</label><input id="returnDate" type="date" onchange="updateFlightHijri()"><div class="muted" id="returnHijri">Hijriah: —</div></div>
+    <div><label>Waktu berlepas (waktu tempatan)</label><input id="returnTime" type="time"></div>
+    <div><label>Syarikat penerbangan</label><input id="returnAirline" placeholder="Contoh: Malaysia Airlines"></div>
+    <div><label>Nombor penerbangan</label><input id="returnFlightNo" placeholder="Contoh: MH157"></div>
+    <div><label>Berlepas dari</label><input id="returnFrom" placeholder="Contoh: Jeddah (JED)"></div>
+    <div><label>Tiba di Malaysia</label><input id="returnTo" placeholder="Contoh: Kuala Lumpur (KUL)"></div>
+    <div><label>No. tiket penerbangan</label><input id="returnTicket" placeholder="Nombor e-ticket"></div>
+    <div><label>Booking reference / PNR</label><input id="returnPnr" placeholder="Kod tempahan (jika ada)"></div>
+    <div class="full"><label>Catatan perjalanan</label><textarea id="flightNotes" rows="2" placeholder="Terminal, transit, bagasi, maklumat tambahan..."></textarea></div>
+  </div>
+  <button class="primary" onclick="saveFlight()">Simpan itinerary</button> <button onclick="resetFlightForm()">Kosongkan</button>
+</div>
+<div class="card">
+  <div class="actions"><h3 style="margin-right:auto">Senarai itinerary penerbangan</h3><button onclick="exportFlightsCSV()">Muat turun CSV</button><button onclick="print()">Cetak / PDF</button></div>
+  <input id="flightSearch" placeholder="Cari nama pelanggan, nombor penerbangan atau tiket..." oninput="renderFlights()">
+  <div class="scroll"><table><thead><tr><th>Pelanggan</th><th>Ketibaan Saudi</th><th>Kepulangan Malaysia</th><th>No. tiket / PNR</th><th class="noprint">Tindakan</th></tr></thead><tbody id="flightRows"></tbody></table></div>
+</div>
+</section>
+
 <section id="settings" class="hidden"><div class="card"><h2>Tetapan mata wang</h2><p>Kadar pertukaran digunakan untuk menyatukan laporan dashboard dalam RM. Harga asal SAR dan RM tetap disimpan seperti yang dimasukkan.</p><label>1 SAR bersamaan berapa RM?</label><input id="rate" type="number" min=".01" step=".0001"><button class="primary" onclick="saveRate()">Simpan kadar pertukaran</button><p class="muted">Kadar lalai permulaan: 1 SAR = RM1.10. Sila kemas kini mengikut kadar sebenar yang digunakan dalam urusan anda.</p></div></section>
 </main></div>
 <script>
-const sb=window.supabase.createClient('https://tspptohsjdrccazmqiwi.supabase.co','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRzcHB0b2hzamRyY2Nhem1xaXdpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0ODA1MDAsImV4cCI6MjExMjA1NjUwMH0.TTmAzKFV_z5GwuRNgSvuBW0H5MMi0bdS8VO7aaT__rs');let user,db={hotels:[],rate:1.10},moneyChart=null,placeChart=null;const $=id=>document.getElementById(id),fmt=(n,c)=>c==='SAR'?'SAR '+Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):'RM '+Number(n||0).toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2}),toRM=(n,c)=>Number(n||0)*(c==='SAR'?db.rate:1),today=()=>new Date().toISOString().slice(0,10);
+const sb=window.supabase.createClient('https://tspptohsjdrccazmqiwi.supabase.co','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRzcHB0b2hzamRyY2Nhem1xaXdpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0ODA1MDAsImV4cCI6MjExMjA1NjUwMH0.TTmAzKFV_z5GwuRNgSvuBW0H5MMi0bdS8VO7aaT__rs');let user,db={hotels:[],itineraries:[],rate:1.10},moneyChart=null,placeChart=null;const $=id=>document.getElementById(id),fmt=(n,c)=>c==='SAR'?'SAR '+Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):'RM '+Number(n||0).toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2}),toRM=(n,c)=>Number(n||0)*(c==='SAR'?db.rate:1),today=()=>new Date().toISOString().slice(0,10);
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 async function login(){let {data,error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('pass').value});if(error){$('err').textContent=error.message;return}user=data.user;await load();$('login').classList.add('hidden');$('app').classList.remove('hidden')}
 async function logout(){await sb.auth.signOut();location.reload()}
-async function load(){let {data,error}=await sb.from('umrah_diy_hotels').select('payload').eq('user_id',user.id).maybeSingle();if(error)throw error;db=data?.payload||{hotels:[],rate:1.10};db.hotels=db.hotels||[];db.rate=Number(db.rate)||1.10;render()}
+async function load(){let {data,error}=await sb.from('umrah_diy_hotels').select('payload').eq('user_id',user.id).maybeSingle();if(error)throw error;db=data?.payload||{hotels:[],rate:1.10};db.hotels=db.hotels||[];db.itineraries=db.itineraries||[];db.rate=Number(db.rate)||1.10;render()}
 async function save(){let {error}=await sb.from('umrah_diy_hotels').upsert({user_id:user.id,payload:db,updated_at:new Date().toISOString()},{onConflict:'user_id'});if(error)throw error;render()}
-function page(id,b){['dash','entry','list','settings'].forEach(x=>$(x).classList.toggle('hidden',x!==id));document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));if(b)b.classList.add('active');if(id==='list')renderList();if(id==='settings')$('rate').value=db.rate}
+function page(id,b){['dash','entry','list','flight','settings'].forEach(x=>$(x).classList.toggle('hidden',x!==id));document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));if(b)b.classList.add('active');if(id==='list')renderList();if(id==='flight')renderFlights();if(id==='settings')$('rate').value=db.rate}
 function hijri(date){if(!date)return'—';let d=new Date(date+'T12:00:00');try{return new Intl.DateTimeFormat('ms-MY-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'}).format(d)+' H'}catch(e){return new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'}).format(d)}}
 function calcDates(){let a=$('arrival').value,b=$('departure').value;$('arrHijri').textContent='Hijriah: '+hijri(a);$('depHijri').textContent='Hijriah: '+hijri(b);let n=a&&b?Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/86400000):0;$('nights').value=n>0?n:(a&&b?'Tarikh tidak sah':'');updateCalc()}
 function updateCalc(){let n=+$('nights').value||0,r=+$('rooms').value||1,b=+$('buyPrice').value||0,s=+$('sellPrice').value||0,bc=$('buyCur').value,sc=$('sellCur').value;$('calcSummary').textContent=`Tempoh: ${n} malam • Kos beli: ${fmt(b*r,bc)} (${fmt(toRM(b*r,bc),'MYR')}) • Harga jual: ${fmt(s*r,sc)} (${fmt(toRM(s*r,sc),'MYR')})`}
@@ -38,6 +75,51 @@ function renderList(){if(!$('rows'))return;let q=($('search')?.value||'').toLowe
 function editHotel(id){let h=db.hotels.find(x=>x.id===id);if(!h)return;page('entry',document.querySelectorAll('.tabs button')[1]);$('formTitle').textContent='Kemaskini hotel';$('editId').value=h.id;$('hotel').value=h.hotel;$('place').value=h.place;$('arrival').value=h.arrival;$('departure').value=h.departure;$('rooms').value=h.rooms;$('buyPrice').value=h.buyPrice;$('buyCur').value=h.buyCur;$('sellPrice').value=h.sellPrice;$('sellCur').value=h.sellCur;$('meal').value=h.meal;$('mealTypeWrap').classList.toggle('hidden',h.meal!=='Ya');$('mealType').value=h.mealType||'Sarapan';$('notes').value=h.notes||'';calcDates()}
 async function delHotel(id){if(!confirm('Padam rekod hotel ini?'))return;db.hotels=db.hotels.filter(h=>h.id!==id);await save()}
 async function saveRate(){let v=+$('rate').value;if(v<=0){alert('Masukkan kadar yang sah.');return}db.rate=v;await save();alert('Kadar pertukaran disimpan.')}
+
+function updateFlightHijri(){
+  $('saudiHijri').textContent='Hijriah: '+hijri($('saudiDate').value);
+  $('returnHijri').textContent='Hijriah: '+hijri($('returnDate').value);
+}
+function resetFlightForm(){
+  ['flightEditId','flightCustomer','saudiDate','saudiTime','saudiAirline','saudiFlightNo','saudiFrom','saudiTo','saudiTicket','saudiPnr','returnDate','returnTime','returnAirline','returnFlightNo','returnFrom','returnTo','returnTicket','returnPnr','flightNotes'].forEach(id=>$(id).value='');
+  updateFlightHijri();
+}
+async function saveFlight(){
+  const customer=$('flightCustomer').value.trim();
+  if(!customer){alert('Sila masukkan nama pelanggan atau kumpulan.');return}
+  const obj={id:$('flightEditId').value||crypto.randomUUID(),customer,
+    saudiDate:$('saudiDate').value,saudiTime:$('saudiTime').value,saudiAirline:$('saudiAirline').value.trim(),saudiFlightNo:$('saudiFlightNo').value.trim(),saudiFrom:$('saudiFrom').value.trim(),saudiTo:$('saudiTo').value.trim(),saudiTicket:$('saudiTicket').value.trim(),saudiPnr:$('saudiPnr').value.trim(),
+    returnDate:$('returnDate').value,returnTime:$('returnTime').value,returnAirline:$('returnAirline').value.trim(),returnFlightNo:$('returnFlightNo').value.trim(),returnFrom:$('returnFrom').value.trim(),returnTo:$('returnTo').value.trim(),returnTicket:$('returnTicket').value.trim(),returnPnr:$('returnPnr').value.trim(),notes:$('flightNotes').value.trim(),updatedAt:new Date().toISOString()};
+  const idx=db.itineraries.findIndex(x=>x.id===obj.id);if(idx>=0)db.itineraries[idx]=obj;else db.itineraries.push(obj);
+  try{await save();alert('Itinerary berjaya disimpan.');resetFlightForm();renderFlights()}catch(e){alert(e.message)}
+}
+function renderFlights(){
+  if(!$('flightRows'))return;
+  const q=($('flightSearch')?.value||'').toLowerCase();
+  const rows=[...db.itineraries].filter(x=>[x.customer,x.saudiFlightNo,x.returnFlightNo,x.saudiTicket,x.returnTicket,x.saudiPnr,x.returnPnr].join(' ').toLowerCase().includes(q)).sort((a,b)=>(b.saudiDate||'').localeCompare(a.saudiDate||''));
+  $('flightRows').innerHTML=rows.map(x=>`<tr>
+  <td><b>${esc(x.customer)}</b><br><span class="muted">${esc(x.notes||'')}</span></td>
+  <td>${x.saudiDate||'—'} ${x.saudiTime||''}<br>${esc(x.saudiAirline||'')} ${esc(x.saudiFlightNo||'')}<br>${esc(x.saudiFrom||'')} → ${esc(x.saudiTo||'')}</td>
+  <td>${x.returnDate||'—'} ${x.returnTime||''}<br>${esc(x.returnAirline||'')} ${esc(x.returnFlightNo||'')}<br>${esc(x.returnFrom||'')} → ${esc(x.returnTo||'')}</td>
+  <td>Saudi: ${esc(x.saudiTicket||'—')}<br>PNR: ${esc(x.saudiPnr||'—')}<br>Pulang: ${esc(x.returnTicket||'—')}<br>PNR: ${esc(x.returnPnr||'—')}</td>
+  <td class="noprint"><button onclick="editFlight('${x.id}')">Edit</button> <button class="danger" onclick="deleteFlight('${x.id}')">Padam</button></td></tr>`).join('')||'<tr><td colspan="5">Belum ada itinerary penerbangan.</td></tr>';
+}
+function editFlight(id){
+  const x=db.itineraries.find(v=>v.id===id);if(!x)return;
+  page('flight',document.querySelectorAll('.tabs button')[3]);
+  $('flightEditId').value=x.id;$('flightCustomer').value=x.customer||'';
+  ['saudiDate','saudiTime','saudiAirline','saudiFlightNo','saudiFrom','saudiTo','saudiTicket','saudiPnr','returnDate','returnTime','returnAirline','returnFlightNo','returnFrom','returnTo','returnTicket','returnPnr'].forEach(k=>$(k).value=x[k]||'');
+  $('flightNotes').value=x.notes||'';updateFlightHijri();
+  $('flightCustomer').scrollIntoView({behavior:'smooth',block:'center'});
+}
+async function deleteFlight(id){if(!confirm('Padam itinerary ini?'))return;db.itineraries=db.itineraries.filter(x=>x.id!==id);await save();renderFlights()}
+function exportFlightsCSV(){
+  const headers=['Pelanggan','Tarikh tiba Saudi','Waktu tiba Saudi','Syarikat penerbangan tiba','No penerbangan tiba','Dari','Ke','No tiket tiba','PNR tiba','Tarikh pulang','Waktu pulang','Syarikat penerbangan pulang','No penerbangan pulang','Dari','Ke','No tiket pulang','PNR pulang','Catatan'];
+  const keys=['customer','saudiDate','saudiTime','saudiAirline','saudiFlightNo','saudiFrom','saudiTo','saudiTicket','saudiPnr','returnDate','returnTime','returnAirline','returnFlightNo','returnFrom','returnTo','returnTicket','returnPnr','notes'];
+  const data=[headers,...db.itineraries.map(x=>keys.map(k=>x[k]||''))];
+  const blob=new Blob(['\ufeff'+data.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\n')],{type:'text/csv'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='itinerary-penerbangan-umrah-diy.csv';a.click();URL.revokeObjectURL(url);
+}
+
 function exportCSV(){let a=[['Hotel','Lokasi','Tarikh Masihi masuk','Hijriah masuk','Tarikh Masihi keluar','Hijriah keluar','Malam','Bilik','Harga beli','Currency beli','Total kos beli','Harga jual','Currency jual','Total harga jual','Makanan','Jenis makanan']];db.hotels.forEach(h=>a.push([h.hotel,h.place,h.arrival,hijri(h.arrival),h.departure,hijri(h.departure),h.nights,h.rooms,h.buyPrice,h.buyCur,h.buyPrice*h.rooms,h.sellPrice,h.sellCur,h.sellPrice*h.rooms,h.meal,h.mealType]));let blob=new Blob(['\ufeff'+a.map(r=>r.map(x=>'"'+String(x??'').replaceAll('"','""')+'"').join(',')).join('\n')],{type:'text/csv'}),u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download='laporan-hotel-umrah-diy.csv';l.click();URL.revokeObjectURL(u)}
 $('arrival').value=today();$('departure').value=today();calcDates();sb.auth.getSession().then(async({data})=>{if(data.session){user=data.session.user;await load();$('login').classList.add('hidden');$('app').classList.remove('hidden')}})
 </script></body></html>
