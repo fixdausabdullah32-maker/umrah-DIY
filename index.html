@@ -201,7 +201,10 @@ function downloadHotelConfirmation(id,data){
  doc.text(`Total Rooms: ${roomCount||h.rooms||0}`,42,y+4);
  doc.text(`Total Pax: ${pax||'-'}`,105,y+4);
  doc.text(`Total Client: SAR ${total.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}`,198,y+4,{align:'right'});
- y+=14;doc.setFont('helvetica','bold');doc.text('Remarks:',12,y);
+ const totalClientRM=total*(Number(db.rate)||1.10);
+ doc.setFont('helvetica','normal');doc.setFontSize(8);
+ doc.text(`Anggaran RM: ${totalClientRM.toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2})}`,198,y+9,{align:'right'});
+ y+=19;doc.setFont('helvetica','bold');doc.setFontSize(8.5);doc.text('Remarks:',12,y);
  doc.setFont('helvetica','normal');doc.text(doc.splitTextToSize(data.remarks|| (h.meal==='Ya'?(h.mealType||'Meals included'):'No meals included'),155),38,y);
  y+=14;doc.setDrawColor(...gold);doc.line(12,y,198,y);y+=9;
  doc.setFont('helvetica','bold');doc.setFontSize(10);doc.text('BOOKING NOTES',12,y);y+=6;
