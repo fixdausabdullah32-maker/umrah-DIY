@@ -12,7 +12,7 @@
 @media(max-width:600px){.confirm-grid{grid-template-columns:1fr}.confirm-grid .wide{grid-column:auto}.confirm-panel{padding:16px}}
 </style></head><body>
 <div id="login" class="card" style="max-width:380px;margin:10vh auto"><h2>Umrah DIY – Admin</h2><label>E-mel admin</label><input id="email" type="email"><label>Kata laluan</label><input id="pass" type="password"><button class="primary" onclick="login()">Log masuk</button><p id="err" class="muted"></p></div>
-<div id="app" class="hidden"><header><h1> UMRAH DIY</h1><div class="sub">Pengurusan Hotel & Penginapan • Makkah & Madinah</div></header><main>
+<div id="app" class="hidden"><header><h1>🕌 UMRAH DIY</h1><div class="sub">Pengurusan Hotel & Penginapan • Makkah & Madinah</div></header><main>
 <div class="tabs noprint"><button class="active" onclick="page('dash',this)">Dashboard</button><button onclick="page('entry',this)">Tambah Hotel</button><button onclick="page('list',this)">Senarai Hotel</button><button onclick="page('flight',this)">Itinerary Penerbangan</button><button onclick="page('settings',this)">Tetapan</button><button onclick="logout()">Log keluar</button></div>
 <section id="dash"><div class="grid"><div class="card metric"><small>Jumlah penginapan</small><b id="count">0</b></div><div class="card metric"><small>Jumlah kos beli (RM setara)</small><b id="buy">RM0.00</b></div><div class="card metric"><small>Jumlah harga jual (RM setara)</small><b id="sell">RM0.00</b></div><div class="card metric"><small>Untung kasar (RM setara)</small><b id="profit">RM0.00</b></div></div>
 <div class="card">
@@ -122,6 +122,8 @@ function editHotelConfirmation(id){
  <label>Confirmation No.<input id="cfNo" placeholder="Pilihan"></label>
  <label>Attn. / Pegawai<input id="cfAttention" placeholder="Nama pegawai"></label>
  <label>Travel Agent<input id="cfAgent" value="Tahfiz Annor Bakti Madinah"></label>
+ <label>Basis<input id="cfBasis" value="RO" placeholder="Contoh: RO / BB / HB / FB"></label>
+ <label>Remarks<input id="cfRemarks" placeholder="Catatan / permintaan khas"></label>
  <label class="wide">Subject<input id="cfSubject" value="BOOKING REQUEST / HOTEL CONFIRMATION"></label>
  </div>
  <div class="confirm-summary"><b>${esc(h.hotel)}</b><br>${esc(h.place)} · ${toDisplayDate(h.arrival)} hingga ${toDisplayDate(h.departure)} · ${h.nights} malam<br>Butiran bilik dan harga akan diambil daripada rekod hotel.</div>
@@ -131,7 +133,7 @@ function editHotelConfirmation(id){
 function closeHotelConfirmationEditor(){const m=document.getElementById('confirmationEditor');if(m)m.innerHTML='';activeConfirmationHotelId=null}
 function downloadEditedHotelConfirmation(){
  const val=id=>document.getElementById(id)?.value?.trim()||'';
- const data={guest:val('cfGuest'),nationality:val('cfNationality'),requestNo:val('cfRequest'),confNo:val('cfNo'),attention:val('cfAttention'),travelAgent:val('cfAgent'),subject:val('cfSubject')};
+ const data={guest:val('cfGuest'),nationality:val('cfNationality'),requestNo:val('cfRequest'),confNo:val('cfNo'),attention:val('cfAttention'),travelAgent:val('cfAgent'),subject:val('cfSubject'),basis:val('cfBasis'),remarks:val('cfRemarks')};
  if(!data.guest){alert('Sila masukkan nama jemaah / ketua kumpulan.');return}
  downloadHotelConfirmation(activeConfirmationHotelId,data);
  closeHotelConfirmationEditor();
@@ -150,7 +152,7 @@ function downloadHotelConfirmation(id,data){
  const pax=roomTypes.reduce((n,x)=>n+x[1]*x[2],0);
  const roomCount=roomTypes.reduce((n,x)=>n+x[1],0);
  const rate=Number(h.sellPrice)||0,total=legacySAR(hotelTotal(h,'sellPrice'),h.sellCur);
- const basis=h.meal==='Ya'?(String(h.mealType||'').toLowerCase().includes('malam')?'HB':'BB'):'RO';
+ const basis=(data.basis||'RO').trim();
  const dateText=toDisplayDate(new Date().toISOString().slice(0,10));
  let y=15;
  doc.setFillColor(...green);doc.rect(0,0,210,37,'F');
@@ -200,7 +202,7 @@ function downloadHotelConfirmation(id,data){
  doc.text(`Total Pax: ${pax||'-'}`,105,y+4);
  doc.text(`Total Client: SAR ${total.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}`,198,y+4,{align:'right'});
  y+=14;doc.setFont('helvetica','bold');doc.text('Remarks:',12,y);
- doc.setFont('helvetica','normal');doc.text(h.meal==='Ya'?(h.mealType||'Meals included'):'No meals included',38,y);
+ doc.setFont('helvetica','normal');doc.text(doc.splitTextToSize(data.remarks|| (h.meal==='Ya'?(h.mealType||'Meals included'):'No meals included'),155),38,y);
  y+=14;doc.setDrawColor(...gold);doc.line(12,y,198,y);y+=9;
  doc.setFont('helvetica','bold');doc.setFontSize(10);doc.text('BOOKING NOTES',12,y);y+=6;
  doc.setFont('helvetica','normal');doc.setFontSize(8.5);
